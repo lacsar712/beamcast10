@@ -12,8 +12,11 @@ func FanoutMark(targets []string, fn func(string) error) (done bool, err error) 
 			first = e
 		}
 	}
+	// done is true only when every target succeeded (err == nil). Any
+	// failure makes the batch incomplete, so done must stay false and
+	// err carries the first failure for diagnostics.
 	if first != nil {
-		return true, fmt.Errorf("%s fanout incomplete: %w", "beamcast", first)
+		return false, fmt.Errorf("%s fanout incomplete: %w", "beamcast", first)
 	}
 	return true, nil
 }
